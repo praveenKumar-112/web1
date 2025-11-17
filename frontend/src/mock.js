@@ -94,15 +94,4 @@ export const mockTestimonials = [
   }
 ];
 
-export const mockAppointments = [];
-
-export const saveAppointment = (appointment) => {
-  const newAppointment = {
-    id: Date.now(),
-    ...appointment,
-    status: 'pending',
-    createdAt: new Date().toISOString()
-  };
-  mockAppointments.push(newAppointment);
-  return newAppointment;
-};
+// Mock appointments removed - now using backend API
