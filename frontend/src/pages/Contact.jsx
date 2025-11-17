@@ -23,21 +23,32 @@ const Contact = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mock submission - will be replaced with backend API
-    console.log('Contact form submitted:', formData);
-    toast({
-      title: 'Message Sent!',
-      description: 'Thank you for contacting us. We\'ll get back to you soon.'
-    });
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      subject: '',
-      message: ''
-    });
+    setIsSubmitting(true);
+    
+    try {
+      const response = await axios.post(`${API}/contact`, formData);
+      
+      toast.success('Message Sent!', {
+        description: 'Thank you for contacting us. We\'ll get back to you soon.'
+      });
+      
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        subject: '',
+        message: ''
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast.error('Send Failed', {
+        description: 'Unable to send message. Please try again or call us directly.'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
