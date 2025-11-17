@@ -110,6 +110,97 @@ async def get_status_checks():
     
     return status_checks
 
+# Appointment Routes
+@api_router.post("/appointments", response_model=dict)
+async def create_appointment(appointment_data: AppointmentCreate):
+    try:
+        appointment = Appointment(**appointment_data.model_dump())
+        
+        # Convert to dict and serialize datetime to ISO string for MongoDB
+        doc = appointment.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        
+        result = await db.appointments.insert_one(doc)
+        
+        return {
+            "id": appointment.id,
+            "status": "pending",
+            "message": "Appointment booked successfully! We'll confirm within 24 hours."
+        }
+    except Exception as e:
+        logging.error(f"Error creating appointment: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to book appointment")
+
+@api_router.get("/appointments", response_model=List[Appointment])
+async def get_appointments():
+    try:
+        # Exclude MongoDB's _id field from the query results
+        appointments = await db.appointments.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+        
+        # Convert ISO string timestamps back to datetime objects
+        for appointment in appointments:
+            if isinstance(appointment['created_at'], str):
+                appointment['created_at'] = datetime.fromisoformat(appointment['created_at'])
+        
+        return appointments
+    except Exception as e:
+        logging.error(f"Error fetching appointments: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch appointments")
+
+@api_router.get("/appointments/{appointment_id}", response_model=Appointment)
+async def get_appointment(appointment_id: str):
+    try:
+        appointment = await db.appointments.find_one({"id": appointment_id}, {"_id": 0})
+        if not appointment:
+            raise HTTPException(status_code=404, detail="Appointment not found")
+        
+        # Convert ISO string timestamp back to datetime object
+        if isinstance(appointment['created_at'], str):
+            appointment['created_at'] = datetime.fromisoformat(appointment['created_at'])
+        
+        return Appointment(**appointment)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error fetching appointment: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch appointment")
+
+# Contact Routes
+@api_router.post("/contact", response_model=dict)
+async def create_contact(contact_data: ContactCreate):
+    try:
+        contact = Contact(**contact_data.model_dump())
+        
+        # Convert to dict and serialize datetime to ISO string for MongoDB
+        doc = contact.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        
+        result = await db.contacts.insert_one(doc)
+        
+        return {
+            "id": contact.id,
+            "message": "Message sent successfully! We'll get back to you soon."
+        }
+    except Exception as e:
+        logging.error(f"Error creating contact: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to send message")
+
+@api_router.get("/contact", response_model=List[Contact])
+async def get_contacts():
+    try:
+        # Exclude MongoDB's _id field from the query results
+        contacts = await db.contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+        
+        # Convert ISO string timestamps back to datetime objects
+        for contact in contacts:
+            if isinstance(contact['created_at'], str):
+                contact['created_at'] = datetime.fromisoformat(contact['created_at'])
+        
+        return contacts
+    except Exception as e:
+        logging.error(f"Error fetching contacts: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch contacts")
+
 # Include the router in the main app
 app.include_router(api_router)
 
