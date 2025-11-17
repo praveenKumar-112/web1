@@ -120,7 +120,7 @@ async def create_appointment(appointment_data: AppointmentCreate):
         doc = appointment.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
         
-        result = await db.appointments.insert_one(doc)
+        await db.appointments.insert_one(doc)
         
         return {
             "id": appointment.id,
