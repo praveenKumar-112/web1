@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, User, Mail, Phone, MessageSquare } from 'lucide-react';
-import { saveAppointment } from '../mock';
-import { useToast } from '../hooks/use-toast';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const Appointment = () => {
   const { toast } = useToast();
