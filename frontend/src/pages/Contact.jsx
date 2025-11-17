@@ -258,9 +258,13 @@ const Contact = () => {
                   />
                 </div>
 
-                <button type="submit" className="btn-primary w-full">
+                <button 
+                  type="submit" 
+                  className="btn-primary w-full"
+                  disabled={isSubmitting}
+                >
                   <Send className="w-5 h-5" />
-                  Send Message
+                  {isSubmitting ? 'Sending...' : 'Send Message'}
                 </button>
               </form>
             </div>
