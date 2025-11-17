@@ -257,9 +257,13 @@ const Appointment = () => {
                 </div>
 
                 <div className="pt-4">
-                  <button type="submit" className="btn-primary w-full md:w-auto px-12">
+                  <button 
+                    type="submit" 
+                    className="btn-primary w-full md:w-auto px-12"
+                    disabled={isSubmitting}
+                  >
                     <Calendar className="w-5 h-5" />
-                    Confirm Appointment
+                    {isSubmitting ? 'Booking...' : 'Confirm Appointment'}
                   </button>
                 </div>
               </form>
