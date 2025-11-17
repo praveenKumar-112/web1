@@ -8,7 +8,6 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const Appointment = () => {
-  const { toast } = useToast();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
@@ -19,6 +18,7 @@ const Appointment = () => {
     time: '',
     message: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const services = [
     'General Checkup',
