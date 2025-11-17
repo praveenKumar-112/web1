@@ -43,32 +43,40 @@ const Appointment = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mock submission - will be replaced with backend API
-    const appointment = saveAppointment(formData);
-    console.log('Appointment booked:', appointment);
+    setIsSubmitting(true);
     
-    toast({
-      title: 'Appointment Booked!',
-      description: `Your appointment is scheduled for ${formData.date} at ${formData.time}. We'll send you a confirmation email shortly.`
-    });
-    
-    // Reset form
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      service: '',
-      date: '',
-      time: '',
-      message: ''
-    });
-    
-    // Redirect to home after 2 seconds
-    setTimeout(() => {
-      navigate('/');
-    }, 2000);
+    try {
+      const response = await axios.post(`${API}/appointments`, formData);
+      
+      toast.success('Appointment Booked!', {
+        description: `Your appointment is scheduled for ${formData.date} at ${formData.time}. We'll send you a confirmation email shortly.`
+      });
+      
+      // Reset form
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        service: '',
+        date: '',
+        time: '',
+        message: ''
+      });
+      
+      // Redirect to home after 2 seconds
+      setTimeout(() => {
+        navigate('/');
+      }, 2000);
+    } catch (error) {
+      console.error('Error booking appointment:', error);
+      toast.error('Booking Failed', {
+        description: 'Unable to book appointment. Please try again or call us directly.'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
