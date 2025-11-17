@@ -175,7 +175,7 @@ async def create_contact(contact_data: ContactCreate):
         doc = contact.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
         
-        result = await db.contacts.insert_one(doc)
+        await db.contacts.insert_one(doc)
         
         return {
             "id": contact.id,
